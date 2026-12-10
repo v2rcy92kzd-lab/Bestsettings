@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Best Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef0f6;--surface:#fff;--ink:#1b1f3b;--mute:#6a6f8c;--line:#d7dbea;--acc:#3d5afe;--acc-ink:#fff;--warn:#e0245e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12142a;--surface:#1b1e3a;--ink:#eceefb;--mute:#9a9fc4;--line:#2d3160;--acc:#7b8fff;--acc-ink:#12142a;--warn:#ff6b95}}
+:root[data-theme="dark"]{--bg:#12142a;--surface:#1b1e3a;--ink:#eceefb;--mute:#9a9fc4;--line:#2d3160;--acc:#7b8fff;--acc-ink:#12142a;--warn:#ff6b95}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font:700 clamp(48px,14vw,84px)/.9 "Barlow Condensed",Impact,sans-serif;margin:8px 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:46ch}
+.profiles{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chip.add{border-style:dashed;color:var(--mute)}
+.bar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.bar input{flex:1 1 180px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:14px 16px;font:700 22px/1.1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary small{font:500 13px Barlow,sans-serif;color:var(--mute);margin-left:auto}
+summary::after{content:"+";font-size:24px;color:var(--acc)}
+details[open] summary::after{content:"–"}
+.rows{border-top:1.5px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row label{font-size:15px}
+.row input{width:100%;text-align:right;font-weight:600}
+.note{color:var(--mute);font-size:13.5px;padding:10px 16px;margin:0}
+.hide{display:none}
+.empty{color:var(--mute);text-align:center;padding:24px}
+.pad{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:10px 0}
+.pad h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.ctl{position:relative;max-width:420px;margin:0 auto}
+.ctl svg{width:100%;display:block}
+.screen{position:absolute;left:25%;top:25%;width:50%;height:40%;background:#07110d;color:#8dffb0;border:2px solid var(--ink);border-radius:8px;padding:5px 7px;font:600 clamp(8px,2.6vw,11px)/1.45 Barlow,sans-serif;overflow:hidden}
+.screen b{display:block;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:1.25em}
+.screen .g{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
+.screen span,.screen div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pgrid label{display:block;font-weight:600;font-size:14px;margin-bottom:3px}
+.pgrid i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.pgrid input{width:100%}
+@media (max-width:420px){.row{grid-template-columns:1fr 120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Best Settings</h1>
+<p class="sub">Mes réglages de manette (Xbox One) et mes touches. Un profil par joueur pour garder aussi les sensis de mes amis.</p>
+<div class="profiles" id="profiles"></div>
+<div class="bar">
+<input id="name" aria-label="Nom du profil" placeholder="Nom du profil">
+<button class="btn danger" id="del">Supprimer le profil</button>
+</div>
+<div class="bar"><input id="q" type="search" aria-label="Chercher un réglage" placeholder="Chercher un réglage"></div>
+<div id="list"></div>
+<div class="empty hide" id="none">Aucun réglage ne correspond à ta recherche.</div>
+<section class="pad" aria-label="Ma manette Mamba One">
+<h2>Ma manette · Mamba One</h2>
+<div class="ctl">
+<svg viewBox="0 0 400 280" aria-hidden="true">
+<rect x="62" y="38" width="92" height="18" rx="9" fill="var(--line)"/><rect x="246" y="38" width="92" height="18" rx="9" fill="var(--line)"/>
+<path d="M70 60Q200 30 330 60Q388 80 384 170Q378 250 330 252Q290 250 276 200L124 200Q110 250 70 252Q22 250 16 170Q12 80 70 60Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>
+<path d="M52 100h12v12h12v12H64v12H52v-12H40v-12h12z" fill="var(--ink)"/>
+<circle cx="336" cy="96" r="9" fill="#1fa971"/><circle cx="358" cy="118" r="9" fill="#e0245e"/><circle cx="314" cy="118" r="9" fill="#3d5afe"/><circle cx="336" cy="140" r="9" fill="#f5a524"/>
+<circle cx="92" cy="205" r="26" fill="var(--line)" stroke="var(--ink)" stroke-width="3"/><circle cx="308" cy="205" r="26" fill="var(--line)" stroke="var(--ink)" stroke-width="3"/>
+</svg>
+<div class="screen" id="screen"></div>
+</div>
+<div class="pgrid" id="pgrid"></div>
+</section>
+</div>
+<script>
+var NA="Non assigné",CD="Croix directionnelle";
+var S=[
+["Sensibilité",[["Groupe de commandes","Les deux"],["Sensibilité de caméra","4 (normal)"],["Sensibilité (visée)","4 (normal)"],["Multiplicateur de sensibilité (construction)","x1,6"],["Multiplicateur de sensibilité (modification)","x1,6"],["Mode première personne","x1,00"],["Utiliser les options avancées","Oui"]],"Le nom du premier multiplicateur est coupé sur ta capture : « construction » est une déduction."],
+["Avancé – sensibilité de caméra",[["Vitesse de caméra horizontale","50%"],["Vitesse de caméra verticale","50%"],["Accélération de rotation horizontale","10%"],["Accélération de rotation verticale","10%"],["Durée avant vitesse max","0,10 s"],["Accélération instantanée en co…","Non"]],"Le nom du dernier réglage est coupé sur ta capture."],
+["Avancé – sensibilité (visée)",[["Vitesse de caméra horizontale (visée)","13%"],["Vitesse de caméra verticale (visée)","13%"],["Accélération de rotation horizontale (visée)","0%"],["Accélération de rotation verticale (visée)","0%"],["Durée avant vitesse max (visée)","0,51 s"],["Multiplicateur de vitesse (lunette)","x1,00"]]],
+["Avancé – sensibilité",[["Durée d’amortissement de caméra","0,18 s"],["Courbe de vision","Linéaire"],["Force de l’aide à la visée précise","100%"],["Force de l’aide à la visée suivie","100%"]]],
+["Zone morte de la manette",[["Zone morte du stick gauche","5%"],["Zone morte du stick droit","5%"]]],
+["Zone d’ajustement",[["Zone d’ajustement – visée","Toujours activé"],["Zone d’ajustement – construction","Construction ou modification"],["Zone d’ajustement","20%"],["Ajuster la sensibilité","2"]]],
+["Véhicules et curseur virtuel",[["Accélérer avec le joystick","Oui"],["Vitesse du curseur","5"],["Opacité du curseur","100%"],["Retour haptique du curseur","100%"]]],
+["Paramètres du char",[["Char avec la caméra (manette)","Oui"]],"Le nom de ce réglage est coupé sur ta capture."],
+["Touches – manette",[["Préréglage d’association des touches","Personnalisé"],["Plateforme de la manette","Xbox One"]]],
+["Touches – déplacements",[["S’accroupir","X"],["Sprinter",CD],["Course auto (appuyer 2 fois)",NA],["Sauter","RS (clic stick droit)"]],"Pour la croix directionnelle, précise la direction (haut, bas, gauche ou droite) : elle n’est pas lisible sur les captures."],
+["Touches – général",[["Arme suivante","RB"],["Arme précédente","LB"],["Pioche ou porter un joueur K.-O. (appuyer) / Équipement de boucle (maintenir)",CD],["Arme suivante ou porter un joueur K.-O. (appuyer) / Pioche ou équipement de boucle (maintenir)",""],["Emplacement de poche",""]]],
+["Touches – armes et interaction",[["Fonction principale de l’arme (tirer)",""],["Fonction secondaire de l’arme (viser)",""],["Recharger",""],["Interagir","A"]]],
+["Touches – modifier",[["Sélectionner la modif.","RT"],["Confirmer","B"],["Afficher la carte",NA],["Afficher l’inventaire",CD],["Réinitialiser","RB"],["Sprinter / Course auto (appuyer 2 fois)",NA],["Emote / Rejouer (maintenir)",NA],["Modifier la structure","LS (clic stick gauche)"],["Réinitialiser la structure",NA],["S’accroupir (appuyer) / Glisser (maintenir)",CD],["S’accroupir (appuyer) / Glisser (maintenir) / Réparer (maintenir)",NA],["Emote (maintenir) / Choisir renfort (appuyer)",NA],["Répéter la dernière emote",NA],["Arme rapide",NA]]],
+["Touches – construction",[["Afficher la carte",NA],["Afficher l’inventaire",CD],["Changer de mode de visée (ciblage)",CD],["Changer de mode / Modifier (maintenir)",NA],["Sprinter / Course auto (appuyer 2 fois)",NA],["Changer le matériau",CD],["Pivoter / Réparer (maintenir)",NA],["Choisir un piège / sélecteur / placer ou utiliser",NA],["Mur","RT"],["Sol","RB"],["Escaliers","LT"],["Toit","LB"],["Emote / Rejouer (maintenir)",NA],["Changer de mode","B"],["Réparer la structure",NA],["S’accroupir (appuyer) / Glisser (maintenir)","X"]]],
+["Touches – palettes (M1 à M4)",[["Palette M1","Flèche droite"],["Palette M2","X"],["Palette M3","Flèche bas"],["Palette M4","B"]]]
+];
+var PI=S.length-1,PC=["#3d5afe","#e0245e","#1fa971","#f5a524"];
+function defaults(){var v={};S.forEach(function(s,si){s[1].forEach(function(r,li){if(r[1])v[si+"."+li]=r[1]})});return v}
+var KEY="best-settings-v2",st={cur:0,p:[{n:"Moi",v:defaults()}]},armed=false;
+try{var r=localStorage.getItem(KEY);if(r){var j=JSON.parse(r);if(j&&j.p&&j.p.length)st=j}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function cur(){return st.p[st.cur]||st.p[0]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function renderProfiles(){
+ $("profiles").innerHTML=st.p.map(function(p,i){return '<button class="chip" aria-pressed="'+(i==st.cur)+'" data-i="'+i+'">'+esc(p.n||"Sans nom")+'</button>'}).join("")+'<button class="chip add" id="add">+ Ajouter un ami</button>';
+ $("name").value=cur().n;$("del").textContent="Supprimer le profil";armed=false;
+ $("del").style.display=st.p.length>1?"":"none";
+}
+function renderList(){
+ var v=cur().v,h="";
+ S.forEach(function(s,si){
+  h+='<details data-s="'+si+'"><summary><span>'+esc(s[0])+'</span><small></small></summary><div class="rows">';
+  s[1].forEach(function(r,li){
+   var k=si+"."+li;
+   h+='<div class="row" data-l="'+esc(r[0].toLowerCase())+'"><label for="f'+k+'">'+esc(r[0])+'</label><input id="f'+k+'" data-k="'+k+'" value="'+esc(v[k]||"")+'" placeholder="—" autocomplete="off"></div>';
+  });
+  if(s[2])h+='<p class="note">'+esc(s[2])+'</p>';
+  h+='</div></details>';
+ });
+ $("list").innerHTML=h;count();filter();
+}
+function count(){
+ var v=cur().v;
+ document.querySelectorAll("details").forEach(function(d){
+  var si=d.dataset.s,n=S[si][1].length,f=0;
+  for(var i=0;i<n;i++)if(v[si+"."+i])f++;
+  d.querySelector("small").textContent=f+"/"+n;
+ });
+}
+function filter(){
+ var q=$("q").value.trim().toLowerCase(),any=false;
+ document.querySelectorAll("details").forEach(function(d){
+  var shown=0,t=S[d.dataset.s][0].toLowerCase();
+  d.querySelectorAll(".row").forEach(function(r){
+   var m=!q||r.dataset.l.indexOf(q)>-1||t.indexOf(q)>-1;
+   r.classList.toggle("hide",!m);if(m)shown++;
+  });
+  d.classList.toggle("hide",!shown);
+  if(q&&shown)d.open=true;
+  if(shown)any=true;
+ });
+ $("none").classList.toggle("hide",any);
+}
+function screen(){
+ var v=cur().v,f=function(k){return esc(v[k]||"—")},p=PI+".";
+ $("screen").innerHTML='<b>'+esc(cur().n||"Profil")+'</b><div class="g"><span>M1 '+f(p+"0")+'</span><span>M2 '+f(p+"1")+'</span><span>M3 '+f(p+"2")+'</span><span>M4 '+f(p+"3")+'</span></div><div>Caméra '+f("0.1")+' | Visée '+f("0.2")+'</div><div>Zone morte G '+f("4.0")+' | D '+f("4.1")+'</div>';
+}
+function pads(){
+ var v=cur().v,h="";
+ for(var i=0;i<4;i++){
+  var k=PI+"."+i;
+  h+='<div><label for="pp'+i+'"><i style="background:'+PC[i]+'"></i>M'+(i+1)+'</label><input id="pp'+i+'" data-k="'+k+'" value="'+esc(v[k]||"")+'" placeholder="—" autocomplete="off"></div>';
+ }
+ $("pgrid").innerHTML=h;screen();
+}
+document.addEventListener("input",function(e){
+ var k=e.target.dataset.k;if(!k)return;
+ var val=e.target.value;cur().v[k]=val;save();
+ document.querySelectorAll('[data-k="'+k+'"]').forEach(function(o){if(o!==e.target)o.value=val});
+ screen();count();
+});
+$("q").addEventListener("input",filter);
+$("name").addEventListener("input",function(e){
+ cur().n=e.target.value;save();screen();
+ var b=document.querySelector('.chip[data-i="'+st.cur+'"]');if(b)b.textContent=e.target.value||"Sans nom";
+});
+function all(){renderProfiles();renderList();pads()}
+$("profiles").addEventListener("click",function(e){
+ var t=e.target;
+ if(t.id=="add"){st.p.push({n:"Ami "+st.p.length,v:{}});st.cur=st.p.length-1;save();all();$("name").focus();$("name").select();}
+ else if(t.dataset.i!=null){st.cur=+t.dataset.i;save();all();}
+});
+$("del").addEventListener("click",function(){
+ if(!armed){armed=true;$("del").textContent="Confirmer la suppression";return}
+ st.p.splice(st.cur,1);st.cur=0;save();all();
+});
+all();
+</script>
+</body>
+</html>
